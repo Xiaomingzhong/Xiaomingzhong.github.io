@@ -358,6 +358,22 @@
             transition: transform 0.85s var(--ease), filter 0.65s ease;
         }
 
+        .preview-placeholder {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #e9e7e1 0%, #d5d2c9 100%);
+            color: rgba(30, 30, 30, 0.58);
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.2em;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
         .play-button {
             position: absolute;
             left: 50%;
@@ -1207,6 +1223,18 @@
                 role: { cn: '摄影指导 / 后期', en: 'Director of Photography / Post' }
             },
             {
+                id: 'traditional-05',
+                category: 'traditional',
+                title: { cn: '密胺餐具产品展示', en: 'Melamine Tableware Showcase' },
+                description: {
+                    cn: '围绕密胺餐具展开的产品展示短片，通过画面呈现餐具的外观设计、色彩与整体质感，突出产品的视觉特点，并以简洁直观的方式传递产品形象。',
+                    en: 'A product showcase centred on melamine tableware, presenting the pieces’ designs, colours and overall finish. The video highlights the collection’s visual qualities and communicates its product identity through a clear, direct presentation.'
+                },
+                thumbnail: '',
+                embedCode: `<iframe src="https://player.xinpianchang.com/?aid=13613021&amp;mid=0lYnQmo8OWGw62j1" allowfullscreen="" allow="fullscreen" frameborder="0" style="border-width: medium; border-style: none; border-color: currentcolor; border-image: none;"></iframe>`,
+                duration: ''
+            },
+            {
                 id: 'traditional-03',
                 category: 'traditional',
                 title: { cn: 'Updating Soon', en: '即将更新' },
@@ -1437,8 +1465,11 @@
                 preview.type = 'button';
                 preview.className = 'video-preview';
                 preview.setAttribute('aria-label', `${state.language === 'cn' ? '播放' : 'Play'}: ${localize(item.title)}`);
+                const previewVisual = item.thumbnail
+                    ? `<img src="${item.thumbnail}" alt="${escapeHTML(localize(item.title))}" loading="lazy" decoding="async">`
+                    : `<span class="preview-placeholder">${state.language === 'cn' ? '密胺餐具产品展示' : 'Melamine Tableware'}</span>`;
                 preview.innerHTML = `
-                    <img src="${item.thumbnail}" alt="${escapeHTML(localize(item.title))}" loading="lazy" decoding="async">
+                    ${previewVisual}
                     <span class="play-button">${playIcon}</span>
                     <span class="preview-number">${pad(index + 1)}</span>
                     <span class="preview-duration">${escapeHTML(item.duration || '')}</span>`;
@@ -1446,11 +1477,12 @@
 
                 const copy = document.createElement('div');
                 copy.className = 'video-copy';
+                const cardMeta = [item.year, localize(item.role)]
+                    .filter(Boolean)
+                    .map(value => `<span>${escapeHTML(value)}</span>`)
+                    .join('');
                 copy.innerHTML = `
-                    <div class="video-meta">
-                        <span>${escapeHTML(item.year || '')}</span>
-                        <span>${escapeHTML(localize(item.role))}</span>
-                    </div>
+                    <div class="video-meta">${cardMeta}</div>
                     <h2 class="video-title">${escapeHTML(localize(item.title))}</h2>
                     <p class="video-summary">${escapeHTML(localize(item.description))}</p>`;
 
@@ -1519,10 +1551,10 @@
             elements.viewerCategory.textContent = localize(categories[item.category]);
             elements.viewerTitle.textContent = localize(item.title);
             elements.viewerDescription.textContent = localize(item.description);
-            elements.viewerMeta.innerHTML = `
-                <span>${escapeHTML(item.year || '')}</span>
-                <span>${escapeHTML(item.duration || '')}</span>
-                <span>${escapeHTML(localize(item.role))}</span>`;
+            elements.viewerMeta.innerHTML = [item.year, item.duration, localize(item.role)]
+                .filter(Boolean)
+                .map(value => `<span>${escapeHTML(value)}</span>`)
+                .join('');
 
             elements.frame.title = localize(item.title);
 
